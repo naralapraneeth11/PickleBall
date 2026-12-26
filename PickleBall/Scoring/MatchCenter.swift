@@ -16,6 +16,7 @@
 
 import Foundation
 import Observation
+import os
 import SwiftData
 import CourtKit
 import CourtNet
