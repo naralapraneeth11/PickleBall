@@ -63,6 +63,9 @@ struct MatchDetailView: View {
                 Group {
                     LabeledContent("Status") { StatusBadge(confirmation: record.confirmation) }
                     LabeledContent("Scored", value: sourceText)
+                    if let backup = record.cloudBackup {
+                        LabeledContent("Cloud") { CloudBackupLabel(state: backup) }
+                    }
                     if let court = record.court { LabeledContent("Court", value: court.name) }
                     if let squad = social.squad(record.squadID) { LabeledContent("Squad", value: squad.name) }
                     if let recorder = record.createdByID, recorder != social.userID {
@@ -228,6 +231,28 @@ struct MatchDetailView: View {
     private func makeClaimLink(for guest: PlayerRef) async {
         guard let link = await social.inviteLink(.guestClaim, target: guest.id.rawValue) else { return }
         claimLink = ClaimLink(url: social.shareURL(for: link))
+    }
+}
+
+/// Where a Watch-scored match stands with the server. "Backed up" means the
+/// server holds exactly what the Watch recorded; it isn't the other side
+/// confirming.
+struct CloudBackupLabel: View {
+    let state: CloudBackup
+
+    var body: some View {
+        switch state {
+        case .pending:
+            Label("Not backed up yet", systemImage: "icloud.slash")
+                .foregroundStyle(.secondary)
+        case .backedUp:
+            Label("Backed up", systemImage: "checkmark.icloud")
+                .foregroundStyle(DS.Palette.win)
+        case .conflict:
+            Label("Different result on server", systemImage: "exclamationmark.icloud")
+                .foregroundStyle(DS.Palette.warning)
+                .accessibilityHint("The server kept the result it already had. This one was saved for review.")
+        }
     }
 }
 

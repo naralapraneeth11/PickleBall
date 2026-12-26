@@ -115,6 +115,16 @@ final class MatchRecord {
     /// ("agree" or "dispute"). Until then the result isn't final.
     var myAnswerRaw: String?
 
+    // Apple Watch backend contract (migration 4).
+    /// `JournalAttestation` JSON: the Watch's word on a match it scored
+    /// (account, device, epoch, final sequence, rally-log checksum).
+    var journalAttestationData: Data?
+    /// When the server's receipt matched this result ("Backed up").
+    var backedUpAt: Date?
+    /// The server holds a different result for this match; ours was kept
+    /// there for review and changed nothing.
+    var cloudConflict: Bool = false
+
     @Relationship(deleteRule: .cascade, inverse: \RallyRecord.match)
     var rallies: [RallyRecord] = []
 
@@ -181,6 +191,19 @@ final class MatchRecord {
     }
 
     /// Everything the server needs to store this match.
+    var journalAttestation: JournalAttestation? {
+        get { journalAttestationData.flatMap { try? JSONDecoder().decode(JournalAttestation.self, from: $0) } }
+        set { journalAttestationData = newValue.flatMap { try? JSONEncoder().encode($0) } }
+    }
+
+    /// Where a Watch-scored match stands with the server; nil for other
+    /// matches (they have no receipt to show).
+    var cloudBackup: CloudBackup? {
+        guard journalAttestationData != nil else { return nil }
+        if cloudConflict { return .conflict }
+        return backedUpAt.map(CloudBackup.backedUp) ?? .pending
+    }
+
     var uploadRequest: SaveMatchRequest? {
         guard let rules, let lineup, winner != nil else { return nil }
         if source == .entered {
@@ -309,6 +332,9 @@ final class WorkoutSessionRecord {
     var summaryData: Data
     /// The account signed in when it was recorded; nil when signed out.
     var ownerAccountID: UUID?
+    /// When the owner-only backup of this summary was last confirmed
+    /// (only when workout backup is on).
+    var backedUpAt: Date?
 
     init(id: UUID = UUID(), matchID: UUID?, date: Date, summary: WorkoutSummary) {
         self.id = id

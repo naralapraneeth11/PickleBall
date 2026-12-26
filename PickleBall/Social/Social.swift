@@ -108,6 +108,10 @@ final class Social {
     @ObservationIgnored private var cacheSave: Task<Void, Never>?
     @ObservationIgnored var retryWake: Task<Void, Never>?
     @ObservationIgnored var matchCursor: Date?
+    /// Last cloud receipt read (Watch matches "Backed up").
+    @ObservationIgnored var receiptCursor: Date?
+    /// Read-only rollout switches from the server (see Social+WatchBackup).
+    var appFlags: [String: Bool] = AppFlags.load()
     /// Friends and squads last seen, to notice when more (or fewer)
     /// matches become visible.
     @ObservationIgnored var visibilityKey: Set<String>?
@@ -131,6 +135,8 @@ final class Social {
             Task { @MainActor in Social.shared.networkChanged(online: online) }
         }
         pathMonitor.start(queue: DispatchQueue(label: "Social.path"))
+        // Rollout switches are readable before sign-in.
+        Task { await refreshFlags() }
 
         authTask = Task { [weak self] in
             for await state in backend.authStates() {
@@ -243,6 +249,7 @@ final class Social {
         players = [:]
         lastRead = [:]
         matchCursor = nil
+        receiptCursor = nil
         visibilityKey = nil
         outboxCount = 0
         // Back to the phone's own player and history; the Watch and the
@@ -360,6 +367,8 @@ final class Social {
         await advanceTournaments()
         await publishLevels()
         await refreshAdminFlag()
+        await refreshFlags()
+        await syncWorkoutSummaries()
         scheduleCacheSave()
     }
 

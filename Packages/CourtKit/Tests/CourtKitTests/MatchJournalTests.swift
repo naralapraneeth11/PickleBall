@@ -139,6 +139,24 @@ final class MatchJournalTests: XCTestCase {
         XCTAssertTrue(owner.unacknowledged.isEmpty)
     }
 
+    /// The same vectors as private.journal_checksum's tests
+    /// (supabase/ci-tests/40_watch_ingest_test.sql): the server re-checks
+    /// uploaded rally logs with it, so the two must never drift apart.
+    func testChecksumMatchesTheServer() {
+        let vectors = [
+            "": "0-cbf29ce484222325",
+            "A": "1-af63bc4c8601b62c",
+            "B": "1-af63bf4c8601bb45",
+            "AABAB": "5-66b1bab6f43f5798",
+            "AAAAAAAAAAA": "11-ddeb99194c32693a",
+            "ABABABABABABABABBBBBBAAAAA": "26-360802cc189d5a38"
+        ]
+        for (log, expected) in vectors {
+            let rallies = log.map { Rally(winner: $0 == "A" ? .a : .b, at: t0) }
+            XCTAssertEqual(MatchJournal.checksum(rallies), expected, log)
+        }
+    }
+
     func testWireRoundTripAndVersioning() throws {
         var owner = MatchJournal.owned(manifest(), startedAt: t0)
         try owner.append(.rallyWon(.a), at: at(1))

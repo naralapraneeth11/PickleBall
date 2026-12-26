@@ -59,6 +59,13 @@ public protocol SocialAPI: OutboxTransport {
     func participants(matchIDs: [UUID]) async throws -> [ParticipantRow]
     func withdrawMatch(_ id: UUID) async throws
 
+    // Apple Watch backend contract (owner-only reads)
+    func ingestReceipts(updatedSince: Date?) async throws -> [IngestReceiptRow]
+    func workoutSummaries(updatedSince: Date?) async throws -> [WorkoutSummaryRow]
+    /// Deletes all of the signed-in player's backed-up workout summaries.
+    func deleteWorkoutSummaries() async throws
+    func appFlags() async throws -> [AppFlagRow]
+
     // Call outs
     func callOuts() async throws -> [CallOutRow]
     func createCallOut(_ draft: CallOutDraft) async throws -> UUID

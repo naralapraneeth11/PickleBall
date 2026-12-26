@@ -285,6 +285,10 @@ final class MatchCenter {
         switch message {
         case .workout(let matchID, let date, let report):
             WorkoutStore.shared.add(report, matchID: matchID, date: date)
+            if let matchID {
+                // Owner-only backup, only if the player turned it on.
+                Task { await Social.shared.backUpWorkout(report, matchID: matchID, date: date) }
+            }
             if let matchID, let record = MatchStore.shared.record(id: matchID) {
                 // Health data stays on this phone. It's shared only when
                 // the player posts a Replay that mentions it.
@@ -555,6 +559,11 @@ final class MatchCenter {
                 mirror.revision += 1
             }
             if let finished = entry.finishOperation { record.endedAt = finished.occurredAt }
+            // The Watch's word on the result goes up with it, so the server
+            // can check the rally log is the one the Watch sealed.
+            if let attestation = JournalAttestation(journal: entry), attestation.matches(record.rallyLog) {
+                record.journalAttestation = attestation
+            }
             apply(entry.status == .finished ? .completed : .abandoned, to: record, match: mirror)
             return
         }

@@ -12,6 +12,10 @@
 //  Transport-free: callers pass in received messages and send what comes
 //  back. That makes every fault scenario testable without a Watch.
 //
+//  It also keeps the pilot's measurements (SyncDiagnostics): how long each
+//  save takes, what's waiting for the other device, duplicates, conflicts
+//  and gaps.
+//
 
 import Foundation
 
@@ -28,11 +32,15 @@ public actor MatchCoordinator {
     private var inbox: [MatchOperation] = []
     /// Grant IDs already accepted, to answer repeats identically.
     private var acceptedGrants: [UUID: UUID] = [:]
+    /// What the pilot measures on this device.
+    public private(set) var diagnostics: SyncDiagnostics
 
     /// Loads everything saved. Throws if the store can't be read at all.
-    public init(store: MatchEventStore, deviceID: UUID) throws {
+    /// `diagnostics` continues totals saved from an earlier launch.
+    public init(store: MatchEventStore, deviceID: UUID, diagnostics: SyncDiagnostics? = nil) throws {
         self.store = store
         self.deviceID = deviceID
+        self.diagnostics = diagnostics ?? SyncDiagnostics(since: Date())
         let loaded = try store.loadJournals()
         journals = Dictionary(loaded.map { ($0.matchID, $0) }, uniquingKeysWith: { first, _ in first })
         drafts = Dictionary((try store.loadDrafts()).map { ($0.matchID, $0) }, uniquingKeysWith: { first, _ in first })
@@ -76,6 +84,7 @@ public actor MatchCoordinator {
                                      grantID: grantID, createdAt: date)
         let journal = MatchJournal.owned(manifest, startedAt: date)
         try commit(journal)
+        diagnostics.record(.matchStarted, match: journal.matchID, at: date)
         return journal
     }
 
@@ -85,6 +94,11 @@ public actor MatchCoordinator {
         guard var journal = journals[matchID] else { throw JournalError.foreign("unknown match") }
         try journal.append(action, at: date)
         try commit(journal)
+        switch action {
+        case .finished: diagnostics.record(.matchFinished, match: matchID, detail: String(journal.committedSequence), at: date)
+        case .abandoned: diagnostics.record(.matchAbandoned, match: matchID, at: date)
+        default: break
+        }
         return journal
     }
 
@@ -125,6 +139,7 @@ public actor MatchCoordinator {
             return try receiveOperations(matchID: matchID, operations)
         case .receipt(let receipt):
             guard var journal = journals[receipt.matchID], journal.role == .owner else { return [] }
+            diagnostics.record(.receiptReceived, match: receipt.matchID, at: Date())
             let before = journal.acknowledgedSequence
             journal.acknowledge(receipt)
             if journal.acknowledgedSequence != before { try commit(journal) }
@@ -139,6 +154,7 @@ public actor MatchCoordinator {
                 replies.append(.operations(matchID: matchID,
                                            Array(operations[start..<min(start + Self.batchSize, operations.count)])))
             }
+            diagnostics.record(.resendServed, count: operations.count, match: matchID, detail: "from \(from)", at: Date())
             return replies
         case .draft(let draft):
             return try receiveDraft(draft)
@@ -154,6 +170,7 @@ public actor MatchCoordinator {
 
     private func receiveManifest(_ manifest: MatchManifest) throws -> [JournalMessage] {
         guard manifest.schemaVersion <= JournalProtocol.schemaVersion else {
+            diagnostics.record(.unsupportedVersion, match: manifest.matchID, detail: String(manifest.schemaVersion), at: Date())
             return [.unsupportedVersion(JournalProtocol.schemaVersion)]
         }
         if let existing = journals[manifest.matchID] {
@@ -181,6 +198,7 @@ public actor MatchCoordinator {
                 let updated = inbox + fresh
                 try store.saveInbox(updated)
                 inbox = updated
+                diagnostics.record(.inboxed, count: fresh.count, match: matchID, at: Date())
             }
             return [.resend(matchID: matchID, fromSequence: 1, needsManifest: true)]
         }
@@ -193,7 +211,14 @@ public actor MatchCoordinator {
             || result.conflicts > 0 {
             try commit(journal)
         }
-        return replies(for: journal)
+        let now = Date()
+        diagnostics.record(.duplicateIgnored, count: result.duplicates, match: matchID, at: now)
+        diagnostics.record(.conflictRejected, count: result.conflicts, match: matchID, at: now)
+        let answer = replies(for: journal)
+        if answer.contains(where: { if case .resend = $0 { return true } else { return false } }) {
+            diagnostics.record(.gapRequested, match: matchID, detail: "from \(journal.committedSequence + 1)", at: now)
+        }
+        return answer
     }
 
     /// A receipt, plus a resend request when something is missing.
@@ -282,11 +307,39 @@ public actor MatchCoordinator {
         }
     }
 
+    // MARK: Diagnostics
+
+    /// Records something the app layer saw (workout saving, filing a match).
+    public func note(_ kind: DiagnosticEvent.Kind, match: UUID? = nil, detail: String? = nil, at date: Date = Date()) {
+        diagnostics.record(kind, match: match, detail: detail, at: date)
+    }
+
+    /// A report for the pilot: totals plus every match's sync position.
+    public func diagnosticsSnapshot(device: String, appVersion: String, now: Date = Date()) -> DiagnosticsSnapshot {
+        DiagnosticsSnapshot(device: device, appVersion: appVersion, generatedAt: now, counters: diagnostics,
+                            matches: allJournals().map { MatchSyncState(journal: $0, now: now) })
+    }
+
+    /// Starts the totals again (e.g. at the start of a pilot session).
+    public func resetDiagnostics(at date: Date = Date()) {
+        diagnostics = SyncDiagnostics(since: date)
+    }
+
     // MARK: Saving
 
-    /// Store first, memory second.
+    /// Store first, memory second. Timed: a tap waits for this.
     private func commit(_ journal: MatchJournal) throws {
-        try store.save(journal)
+        let clock = ContinuousClock()
+        let started = clock.now
+        do {
+            try store.save(journal)
+        } catch {
+            diagnostics.record(.storeWriteFailed, match: journal.matchID, at: Date())
+            throw error
+        }
+        let elapsed = clock.now - started
+        diagnostics.recordCommit(milliseconds: Double(elapsed.components.seconds) * 1_000
+                                 + Double(elapsed.components.attoseconds) / 1e15)
         journals[journal.matchID] = journal
     }
 }

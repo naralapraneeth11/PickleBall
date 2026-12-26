@@ -75,7 +75,6 @@ final class WorkoutStore: ObservableObject {
             .map(GameSession.init(record:))
     }
 
-    /// Stores a report from the Watch and attaches it to its match.
     /// The summary recorded for a match, if it arrived (possibly before the
     /// match itself did).
     func summary(for matchID: UUID) -> WorkoutReport? {
@@ -85,15 +84,27 @@ final class WorkoutStore: ObservableObject {
         return (try? context.fetch(existing).first)?.summary
     }
 
-    func add(_ report: WorkoutReport, matchID: UUID?, date: Date) {
+    /// One account's workout records (for backup).
+    func records(ownedBy account: UUID) -> [WorkoutSessionRecord] {
+        let owner: UUID? = account
+        let descriptor = FetchDescriptor<WorkoutSessionRecord>(predicate: #Predicate { $0.ownerAccountID == owner })
+        return (try? context.fetch(descriptor)) ?? []
+    }
+
+    /// Stores a report from the Watch (or a restored backup, with the time
+    /// the server saved it) and attaches it to its match.
+    func add(_ report: WorkoutReport, matchID: UUID?, date: Date, backedUpAt: Date? = nil) {
         if let matchID {
             let raw: UUID? = matchID
             var existing = FetchDescriptor<WorkoutSessionRecord>(predicate: #Predicate { $0.matchID == raw })
             existing.fetchLimit = 1
             if let record = try? context.fetch(existing).first {
+                if record.summary != report { record.backedUpAt = backedUpAt }
                 record.summary = report
             } else {
-                context.insert(WorkoutSessionRecord(matchID: matchID, date: date, summary: report))
+                let record = WorkoutSessionRecord(matchID: matchID, date: date, summary: report)
+                record.backedUpAt = backedUpAt
+                context.insert(record)
             }
             MatchStore.shared.record(id: matchID)?.workout = report
         } else {

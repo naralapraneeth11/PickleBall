@@ -284,6 +284,36 @@ public final class SupabaseBackend: SocialAPI, @unchecked Sendable {
         try await db.rpc("withdraw_match", params: ["mid": id]).execute()
     }
 
+    // MARK: Apple Watch backend contract
+
+    /// Row security returns only the signed-in player's receipts.
+    public func ingestReceipts(updatedSince: Date?) async throws -> [IngestReceiptRow] {
+        try await drain(page: 500) { from, to in
+            var query = self.db.from("match_ingest_receipts").select()
+            if let updatedSince { query = query.gte("updated_at", value: WireCoding.format(updatedSince)) }
+            return try await query.order("updated_at").order("match_id").range(from: from, to: to).execute().value
+        }
+    }
+
+    /// Row security returns only the signed-in player's summaries.
+    public func workoutSummaries(updatedSince: Date?) async throws -> [WorkoutSummaryRow] {
+        try await drain(page: 500) { from, to in
+            var query = self.db.from("private_workout_summaries").select("match_id,recorded_at,summary,updated_at")
+            if let updatedSince { query = query.gte("updated_at", value: WireCoding.format(updatedSince)) }
+            return try await query.order("updated_at").order("match_id").range(from: from, to: to).execute().value
+        }
+    }
+
+    public func deleteWorkoutSummaries() async throws {
+        guard let me = client.auth.currentUser?.id else { return }
+        try await db.from("private_workout_summaries").delete().eq("owner_id", value: me).execute()
+    }
+
+    public func appFlags() async throws -> [AppFlagRow] {
+        let rows: [Lossy<AppFlagRow>] = try await db.from("app_flags").select("key,enabled").execute().value
+        return rows.compactMap(\.value)
+    }
+
     // MARK: Call outs
 
     public func callOuts() async throws -> [CallOutRow] {

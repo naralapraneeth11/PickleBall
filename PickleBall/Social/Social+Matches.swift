@@ -36,7 +36,54 @@ extension Social {
         AppDatabase.save()
         guard let request = record.uploadRequest else { return }
         do {
-            await enqueue(try Operations.saveMatch(request))
+            // A Watch-scored match goes up with the Watch's attestation, so
+            // the server checks it and keeps a receipt ("Backed up").
+            if let attestation = record.journalAttestation, attestation.acct == userID,
+               attestation.matches(record.rallyLog) {
+                await enqueue(try Operations.ingestWatchMatch(IngestWatchMatchRequest(request, journal: attestation)))
+            } else {
+                await enqueue(try Operations.saveMatch(request))
+            }
+        } catch {
+            report(error)
+        }
+    }
+
+    // MARK: Cloud receipts
+
+    /// Reads back what the server holds for this account's Watch matches
+    /// and marks them "Backed up" (or as a conflict kept for review).
+    func refreshIngestReceipts() async {
+        guard let backend, phase == .ready, let userID else { return }
+        do {
+            let rows = try await backend.ingestReceipts(updatedSince: receiptCursor?.addingTimeInterval(-1))
+            guard !rows.isEmpty else { return }
+            var changed = false
+            for row in rows {
+                guard let record = MatchStore.shared.record(id: row.matchID), record.ownerAccountID == userID,
+                      let attestation = record.journalAttestation else { continue }
+                switch CloudBackup.state(attestation: attestation, receipt: row) {
+                case .backedUp(let date):
+                    if record.backedUpAt != date || record.cloudConflict {
+                        record.backedUpAt = date
+                        record.cloudConflict = false
+                        changed = true
+                    }
+                case .conflict:
+                    if !record.cloudConflict {
+                        record.cloudConflict = true
+                        record.backedUpAt = nil
+                        changed = true
+                    }
+                case .pending:
+                    break
+                }
+            }
+            if changed {
+                AppDatabase.save()
+                MatchStore.shared.reload()
+            }
+            receiptCursor = rows.map(\.updatedAt).max() ?? receiptCursor
         } catch {
             report(error)
         }
@@ -112,6 +159,7 @@ extension Social {
             report(error)
         }
         await uploadUnsentMatches()
+        await refreshIngestReceipts()
     }
 
     private func pendingMatchIDs() -> [UUID] {
