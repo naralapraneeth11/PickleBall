@@ -26,8 +26,16 @@ struct Pickleball_watch_Watch_AppApp: App {
                 .environment(workout)
         }
         .onChange(of: scenePhase) { _, phase in
-            // Back in front: retry anything the phone hasn't confirmed.
-            if phase == .active { session.flushJournal() }
+            switch phase {
+            case .active:
+                // Back in front: retry anything the phone hasn't confirmed.
+                session.flushJournal()
+            case .background:
+                // Keep the pilot totals and hand the iPhone a fresh report.
+                session.publishDiagnostics()
+            default:
+                break
+            }
         }
         // Data from the phone while in the background: finish saving it
         // before the system suspends us.

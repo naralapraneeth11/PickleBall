@@ -279,6 +279,14 @@ final class WatchMatchSession: NSObject {
 
     // MARK: - Transport
 
+    /// Puts a value in one application-context slot (latest wins) and
+    /// publishes the context if the session is up.
+    func setContextSlot(_ key: String, _ data: Data) {
+        contextSlots[key] = data
+        guard let session, session.activationState == .activated else { return }
+        try? session.updateApplicationContext(contextSlots)
+    }
+
     private func send(_ message: SyncMessage) {
         guard let session else { return }
         if let key = message.contextKey, let data = message.encoded {

@@ -49,7 +49,7 @@ public struct LatencySamples: Codable, Hashable, Sendable {
         guard !samples.isEmpty else { return nil }
         let sorted = samples.sorted()
         let rank = Int((p / 100 * Double(sorted.count)).rounded(.up))
-        return sorted[min(max(rank, 1), sorted.count) - 1]
+        return sorted[Swift.min(Swift.max(rank, 1), sorted.count) - 1]
     }
 
     public var max: Double? { samples.max() }
@@ -240,5 +240,26 @@ public struct DiagnosticsSnapshot: Codable, Hashable, Sendable {
             lines.append("\(ISO8601DateFormatter().string(from: event.at)) \(event.kind.rawValue) \(event.match ?? "") \(event.detail ?? "")")
         }
         return lines.joined(separator: "\n")
+    }
+}
+
+/// Keeps a device's totals across launches (one small JSON file).
+public enum DiagnosticsFile {
+    public static func load(from url: URL) -> SyncDiagnostics? {
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode(SyncDiagnostics.self, from: data)
+    }
+
+    public static func save(_ diagnostics: SyncDiagnostics, to url: URL) {
+        guard let data = try? JSONEncoder().encode(diagnostics) else { return }
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? data.write(to: url, options: .atomic)
+    }
+
+    /// The version string a report carries, e.g. "1.2 (45)".
+    public static func appVersion(_ bundle: Bundle = .main) -> String {
+        let version = bundle.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = bundle.infoDictionary?["CFBundleVersion"] as? String ?? "?"
+        return "\(version) (\(build))"
     }
 }

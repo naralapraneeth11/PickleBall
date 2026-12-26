@@ -101,6 +101,13 @@ final class MatchStore: ObservableObject {
             .compactMap(\.setup)
     }
 
+    /// This account's Watch-scored records, for the pilot report.
+    func allRecordsForDiagnostics() -> [MatchRecord] {
+        let watch = MatchSource.watch.rawValue
+        let descriptor = FetchDescriptor<MatchRecord>(predicate: #Predicate { $0.sourceRaw == watch })
+        return ((try? context.fetch(descriptor)) ?? []).filter { AccountScope.owns($0.ownerAccountID) }
+    }
+
     func record(id: UUID) -> MatchRecord? {
         let raw = id
         var descriptor = FetchDescriptor<MatchRecord>(predicate: #Predicate { $0.id == raw })

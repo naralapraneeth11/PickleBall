@@ -16,7 +16,7 @@ Packages/CourtKit/            Shared Swift package (phone, Watch, widget), Found
   Core/                       Team, Sport, PlayerID / PlayerRef / Lineup
   Engine/                     SportEngine protocol + engines, MatchScorer (rally log, undo by replay)
   Sync/                       Phone ⇄ Watch rally-event protocol (SyncMessage, MatchReplica)
-  Journal/                    Watch-owned scoring: operation journal, receipts, grants, MatchCoordinator
+  Journal/                    Watch-owned scoring: operation journal, receipts, grants, MatchCoordinator, pilot diagnostics
   Health/                     Heart-rate zones, WorkoutReport
   Insights/                   MatchResult, head-to-head, partners, form line, serve stats
   Social/                     Belts, call outs, score entry, drama, Replays, Feed rules,
@@ -67,6 +67,8 @@ Five tabs, opening on **Play**:
 **Watch-owned matches** (started on the Watch, or handed over from the iPhone) use the journal protocol in `CourtKit/Journal`. The Watch is the only device that can add to the match. Each tap becomes an operation with a match ID, event ID, owner device, authority epoch and a sequence number that only goes up. The Watch saves it to disk before it buzzes. Operations go to the iPhone in batches (right away when it's reachable, otherwise as one queued transfer). The iPhone saves them in order and replies with a receipt for the highest sequence it holds with no gaps. It asks for anything missing and parks operations for a match it doesn't know yet until the manifest arrives. Duplicates are ignored and conflicting operations never replace saved ones. The Watch resends until the receipt covers the whole match, so disconnects, crashes and late delivery lose nothing and count nothing twice. Several finished matches can wait on the Watch. Done hides a result but never deletes it.
 
 The match's HealthKit workout is separate from scoring: the journal is the authority for the score, HealthKit for workout samples. The Watch keeps a small ledger (`WorkoutLedger`) so each match has at most one workout. If the app crashes, it recovers the running session and lines it up with the journal. The summary is saved before HealthKit finishes saving the workout, and it's sent to the iPhone even if HealthKit fails. The workout is mirrored to the iPhone for live heart rate and calories only. Denying Health or choosing "Score only" leaves scoring unchanged.
+
+On the server (migration 4), finished Watch matches go up through `ingest_watch_match` with the Watch's attestation. The server re-checks the rally log against the journal checksum, refuses a match recorded under another account, treats retries as retries, and keeps a different result for the same match for review instead of merging it. The receipt it keeps is what the iPhone shows as "Backed up". That isn't the opponent confirming. Workout summaries can optionally be backed up, readable only by their owner. `app_flags` holds read-only rollout switches. The device pilot procedure is in [docs/WATCH_PILOT.md](docs/WATCH_PILOT.md), with a shareable diagnostics report under Settings › Apple Watch diagnostics.
 
 Handing a match from the iPhone goes draft → "Ready on Watch" (only once the Watch has saved it) → the player taps Start → scoring grant → the Watch accepts. After Start, the iPhone doesn't take scoring back on a timeout. Only a cancel the Watch accepts (before any rally) returns it. Physical-device acceptance tests are in [docs/WATCH_DEVICE_TESTS.md](docs/WATCH_DEVICE_TESTS.md).
 

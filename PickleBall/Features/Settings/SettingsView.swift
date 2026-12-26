@@ -15,6 +15,7 @@ struct SettingsView: View {
     @State private var showNudges = false
     @State private var showPrivacy = false
     @State private var showAdmin = false
+    @State private var showWatchDiagnostics = false
     @AppStorage(AppearanceStyle.storageKey) private var appearance: AppearanceStyle = .standard
     private let social = Social.shared
 
@@ -246,6 +247,17 @@ struct SettingsView: View {
                                 .foregroundColor(Court.dim)
                                 .tracking(1.8)
                                 .padding(.horizontal, 20)
+
+                            if WatchConnectivityManager.shared.isWatchPaired {
+                                Button { showWatchDiagnostics = true } label: {
+                                    rowLabel(title: String(localized: "Apple Watch diagnostics"), systemImage: "applewatch", tint: iconTint, detail: nil)
+                                }
+                                .buttonStyle(.press)
+                                .padding(.horizontal, 20)
+                                .sheet(isPresented: $showWatchDiagnostics) {
+                                    NavigationStack { WatchDiagnosticsView() }
+                                }
+                            }
 
                             // Reset All Data — honest about what it does.
                             // Previously this was labeled "Clear Cache" with a

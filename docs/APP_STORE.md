@@ -153,6 +153,13 @@ characters (comma-separated, no spaces needed).
 | Diagnostics → Crash Data | No | Analytics, App Functionality |
 | Diagnostics → Performance Data | No | Analytics, App Functionality |
 
+Health and fitness data: workout summaries stay on the player's devices
+unless they turn on Settings › Privacy › Back up workout summaries. Then
+the summary (duration, heart rate, calories, time in zones) is stored on
+our server where only that player can read it, for restoring onto a new
+iPhone. It's never shown to friends, used for ads or shared. The privacy
+policy must say this before release.
+
 Not collected: email (only if the user shares it through Sign in with
 Apple; it isn't stored in the profile), precise location, contacts,
 browsing or search history, purchases, financial info, sensitive info.

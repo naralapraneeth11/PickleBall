@@ -119,6 +119,9 @@ final class MatchCenter {
         connectivity.onBecameAvailable = { [weak self] in
             self?.resendHandoff()
         }
+        connectivity.onDiagnostics = { data in
+            PilotDiagnostics.shared.receiveWatch(data)
+        }
         openJournal()
         recoverInterruptedMatches()
         activities.endStaleActivities()
@@ -483,7 +486,8 @@ final class MatchCenter {
 
     private func openJournal() {
         do {
-            journal = try MatchCoordinator(store: FileMatchEventStore(root: Self.journalDirectory), deviceID: Self.phoneDeviceID)
+            journal = try MatchCoordinator(store: FileMatchEventStore(root: Self.journalDirectory), deviceID: Self.phoneDeviceID,
+                                           diagnostics: DiagnosticsFile.load(from: PilotDiagnostics.phoneTotalsURL))
         } catch {
             Social.shared.notice = String(localized: "Matches from your Apple Watch can’t be saved on this iPhone right now.")
             return
@@ -509,6 +513,9 @@ final class MatchCenter {
         Task {
             for message in messages {
                 handleHandoffSignal(message)
+                // For Instruments: receive → saved → receipt sent.
+                let signpost = PilotSignpost.sync.beginInterval("Journal message")
+                defer { PilotSignpost.sync.endInterval("Journal message", signpost) }
                 do {
                     let replies = try await journal.receive(message)
                     connectivity.sendJournal(replies)
@@ -561,9 +568,15 @@ final class MatchCenter {
             if let finished = entry.finishOperation { record.endedAt = finished.occurredAt }
             // The Watch's word on the result goes up with it, so the server
             // can check the rally log is the one the Watch sealed.
-            if let attestation = JournalAttestation(journal: entry), attestation.matches(record.rallyLog) {
-                record.journalAttestation = attestation
+            if let attestation = JournalAttestation(journal: entry) {
+                if attestation.matches(record.rallyLog) {
+                    record.journalAttestation = attestation
+                } else {
+                    // Never expected: the filed rally log differs from the journal.
+                    Task { await journal?.note(.reconciliationFailed, match: entry.matchID, detail: "rally log") }
+                }
             }
+            saveDiagnostics()
             apply(entry.status == .finished ? .completed : .abandoned, to: record, match: mirror)
             return
         }
@@ -692,6 +705,23 @@ final class MatchCenter {
         default:
             break
         }
+    }
+
+    // MARK: - Pilot diagnostics
+
+    func diagnosticsSnapshot() async -> DiagnosticsSnapshot? {
+        await journal?.diagnosticsSnapshot(device: "iPhone", appVersion: DiagnosticsFile.appVersion())
+    }
+
+    func resetDiagnostics() async {
+        await journal?.resetDiagnostics()
+        saveDiagnostics()
+    }
+
+    /// Keeps this phone's totals across launches.
+    func saveDiagnostics() {
+        guard let journal else { return }
+        Task { DiagnosticsFile.save(await journal.diagnostics, to: PilotDiagnostics.phoneTotalsURL) }
     }
 
     private func setHandoff(_ value: WatchHandoff?) {

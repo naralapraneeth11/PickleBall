@@ -59,3 +59,19 @@ full re-read that also drops matches no longer visible; deleted or
 moderated messages disappear from open chats; failed sends wake up on
 their own at the retry time; failed disk writes are reported instead of
 swallowed.
+
+## Apple Watch backend contract (migration 4)
+
+| # | Risk | Control |
+|---|------|---------|
+| W1 | A retried upload (lost response, relaunch, second iPhone) creates a second result | `ingest_watch_match` is keyed by match ID; a retry with the same attestation returns the existing receipt and changes nothing (no re-save, so confirmations are never reset) |
+| W2 | A partial or altered rally log is stored as the Watch's result | The server recomputes the journal checksum (`private.journal_checksum`, same FNV-1a vectors as CourtKit, tested on both sides) and refuses a mismatch; the operation count must cover the rallies |
+| W3 | A match recorded under one account is uploaded by another (shared iPhone, account switch) | The attestation's account must equal `auth.uid()`; the app also uploads only records owned by the signed-in account, and the outbox is cleared on sign-out |
+| W4 | Two scoring streams for one match get merged or overwrite each other | A different result for a backed-up match changes nothing; it's kept in `private.match_ingest_conflicts` (no client access) for review; a trigger stops `save_match` rewriting a backed-up rally log |
+| W5 | Receipts are forged or read by others | `match_ingest_receipts`: row security limits reads to the owner; no insert/update/delete grants (written only by ingest) |
+| W6 | Workout data becomes visible to friends or squads | `private_workout_summaries` is owner-only (select/delete), written only through a validated function that keeps the summary fields and plausible ranges; off by default in the app; never on `matches` |
+| W7 | Deleted accounts leave Watch data behind | `private.delete_user` removes receipts, conflicts and workout summaries |
+| W8 | Rollout switches changed by clients | `app_flags` is read-only to clients (select only); changed from the dashboard |
+
+Diagnostics for the device pilot carry no identifiers (one-way short codes
+only), names, scores, health values or account details.

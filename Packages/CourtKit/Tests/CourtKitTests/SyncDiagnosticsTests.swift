@@ -145,6 +145,17 @@ final class SyncDiagnosticsTests: XCTestCase {
         XCTAssertLessThan(data.count, 32_000, "small enough for the WatchConnectivity application context")
     }
 
+    func testTotalsFileRoundTrip() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("diag-\(UUID().uuidString)/watch.json")
+        defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        XCTAssertNil(DiagnosticsFile.load(from: url))
+        var diagnostics = SyncDiagnostics(since: t0)
+        diagnostics.recordCommit(milliseconds: 4.2)
+        diagnostics.record(.workoutRecovered, at: t0)
+        DiagnosticsFile.save(diagnostics, to: url)
+        XCTAssertEqual(DiagnosticsFile.load(from: url), diagnostics)
+    }
+
     func testEventLogIsBounded() {
         var diagnostics = SyncDiagnostics(since: t0)
         for i in 0..<200 { diagnostics.record(.gapRequested, detail: String(i), at: t0) }

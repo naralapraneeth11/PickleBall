@@ -118,9 +118,9 @@ struct PrivacySettingsView: View {
                 } header: {
                     Text("Apple Watch workouts")
                 } footer: {
-                    Text(deletedWorkouts
+                    Text(LocalizedStringKey(deletedWorkouts
                          ? "Backed-up workouts deleted. The copies on this iPhone stay."
-                         : "Heart rate, calories and time in each zone from your Watch, kept so a new iPhone gets them back. Only you can read them; friends never see them.")
+                         : "Heart rate, calories and time in each zone from your Watch, kept so a new iPhone gets them back. Only you can read them; friends never see them."))
                 }
                 .confirmationDialog("Delete backed-up workouts?", isPresented: $confirmDeleteWorkouts, titleVisibility: .visible) {
                     Button("Delete", role: .destructive) {

@@ -39,6 +39,8 @@ final class WatchConnectivityManager: NSObject, ObservableObject {
     var onJournal: (([JournalMessage]) -> Void)?
     /// The Watch became reachable (or the session activated): resend.
     var onBecameAvailable: (() -> Void)?
+    /// The Watch's pilot diagnostics report (DiagnosticsSnapshot JSON).
+    var onDiagnostics: ((Data) -> Void)?
 
     /// What the app can honestly say about the Watch right now.
     enum Availability: Equatable {
@@ -211,10 +213,12 @@ extension WatchConnectivityManager: WCSessionDelegate {
             print("WatchConnectivity: activation failed: \(error.localizedDescription)")
         }
         let pending = SyncMessage.messages(in: session.receivedApplicationContext)
+        let report = session.receivedApplicationContext[DiagnosticsSnapshot.contextKey] as? Data
         Task { @MainActor in
             self.refreshState()
             self.flushPending()
             self.deliver(pending)
+            if let report { self.onDiagnostics?(report) }
             self.onBecameAvailable?()
         }
     }
@@ -244,6 +248,9 @@ extension WatchConnectivityManager: WCSessionDelegate {
 
     nonisolated func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
         let messages = SyncMessage.messages(in: applicationContext)
+        if let report = applicationContext[DiagnosticsSnapshot.contextKey] as? Data {
+            Task { @MainActor in self.onDiagnostics?(report) }
+        }
         Task { @MainActor in self.deliver(messages) }
     }
 

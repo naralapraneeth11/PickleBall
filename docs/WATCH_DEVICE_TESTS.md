@@ -103,9 +103,35 @@ unexpected.
 | G9 | Restart the Watch mid-match. | The match reopens at the same score. A new workout starts; nothing is counted twice in the match. |
 | G10 | Play 3 matches in a row. | Exactly 3 workouts in Health, one per match, each with its summary on the iPhone. |
 
+## H. Server (backup, retries, accounts)
+
+Run these signed in, against the **staging** Supabase project with
+migration 4 applied (`supabase/migrations/20261226000000_watch_ingest.sql`).
+
+| # | Steps | Expected |
+|---|-------|----------|
+| H1 | Finish a Watch match with the iPhone online. Open the match on the iPhone. | Cloud: "Backed up" within a minute (pull to refresh on Play if needed). In the dashboard, `match_ingest_receipts` has one row for it with attempts 1. |
+| H2 | Finish a Watch match with the iPhone in Airplane Mode. Turn it off after 10 minutes. | "Not backed up yet", then "Backed up" after the outbox sends. Still one receipt and one match row. |
+| H3 | Finish a match, and force quit the iPhone app the moment it shows the result (before it sends). Relaunch. | It's sent after relaunch. One receipt; `attempts` may be 1 or 2. One match row, one set of participants. |
+| H4 | Sign out, sign in as another account, finish a Watch match recorded under the first account (start it before switching). | It doesn't appear or upload for the second account. Sign back in as the first: it appears and uploads. |
+| H5 | Opponent confirms a backed-up match, then repeat H3's force quit on another phone signed in to the same account. | The match stays confirmed; the receipt's `attempts` goes up; nothing else changes. |
+| H6 | Turn on Settings › Privacy › Back up workout summaries. Finish a match with a workout. | One row in `private_workout_summaries` for it. Signed in as a friend, the row isn't visible (try with the friend's session in the SQL editor). |
+| H7 | Delete the app, reinstall, sign in, turn backup on. | Workout summaries come back on the match pages. |
+| H8 | Settings › Privacy › Delete backed-up workouts. | The rows are gone from the server; workouts on the iPhone and in Health stay. |
+| H9 | Dashboard: set `app_flags.watch_handoff` to false. Relaunch the iPhone app. | "Score on Apple Watch" no longer shows when setting up a match. Watch-started matches still work and upload. Set it back to true. |
+| H10 | Delete the account. | Receipts and workout summaries for it are gone; matches stay for the opponent under "Former player". |
+
+## Pilot report
+
+After each session, on the iPhone: Settings › Apple Watch diagnostics ›
+Share report. It contains counts, save timings and short match codes, with
+no names, scores, health data or account details, so it can be attached to
+an issue as is. The procedure, device matrix and go/no-go criteria are in
+[WATCH_PILOT.md](WATCH_PILOT.md).
+
 ## Sign-off
 
-Rollout needs **all of A–E and G passing on at least two Watch models** (one
-older, e.g. Series 6/SE, and one current), plus F1 and F2. Open an issue
-for any failure with the device logs (Settings → Privacy → Analytics Data)
-and the steps.
+Rollout needs **all of A–E, G and H passing on at least two Watch models**
+(one older, e.g. Series 6/SE, and one current), plus F1 and F2. Open an
+issue for any failure with the pilot report from both devices, a
+sysdiagnose (see WATCH_PILOT.md) and the steps.

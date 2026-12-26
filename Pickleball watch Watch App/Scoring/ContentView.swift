@@ -146,6 +146,8 @@ struct WatchIdleView: View {
 /// Workout recording is optional: scoring works the same without it.
 struct WatchWorkoutSettings: View {
     @Environment(WorkoutManager.self) private var workout
+    @Environment(WatchMatchSession.self) private var session
+    @State private var sentReport = false
 
     var body: some View {
         @Bindable var workout = workout
@@ -163,6 +165,13 @@ struct WatchWorkoutSettings: View {
                 Text("Changes apply to the next match.")
                     .font(.system(size: 11))
                     .foregroundStyle(DS.Palette.nightMuted)
+            }
+            Section("Diagnostics") {
+                Button(LocalizedStringKey(sentReport ? "Sent to iPhone" : "Send report to iPhone")) {
+                    session.publishDiagnostics()
+                    sentReport = true
+                }
+                Button("Reset diagnostics", role: .destructive) { session.resetDiagnostics() }
             }
         }
         .navigationTitle("Workout")

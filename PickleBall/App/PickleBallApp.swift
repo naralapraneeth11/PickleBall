@@ -59,6 +59,7 @@ struct PickleBallApp: App {
                             await Telemetry.shared.pingIfNeeded()
                         }
                     case .background:
+                        MatchCenter.shared.saveDiagnostics()
                         Nudger.shared.scheduleRefresh()
                         Task { await Nudger.shared.plan() }
                     default:
