@@ -16,7 +16,13 @@
 import Foundation
 import WatchConnectivity
 import WatchKit
+import os
 import CourtKit
+
+/// Intervals for Instruments ("Points of Interest"): tap → saved on the Watch.
+enum WatchSignpost {
+    static let sync = OSSignposter(subsystem: Bundle.main.bundleIdentifier ?? "PickleBall.watch", category: "WatchSync")
+}
 
 extension WatchMatchSession {
     private enum JournalKeys {
@@ -28,6 +34,12 @@ extension WatchMatchSession {
     private static var journalDirectory: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("MatchJournal", isDirectory: true)
+    }
+
+    private static var diagnosticsURL: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Diagnostics", isDirectory: true)
+            .appendingPathComponent("watch.json")
     }
 
     /// This Watch's stable identity as a scoring owner.
@@ -44,7 +56,8 @@ extension WatchMatchSession {
     /// the app stopped.
     func openJournal() {
         do {
-            coordinator = try MatchCoordinator(store: FileMatchEventStore(root: Self.journalDirectory), deviceID: deviceID)
+            coordinator = try MatchCoordinator(store: FileMatchEventStore(root: Self.journalDirectory), deviceID: deviceID,
+                                               diagnostics: DiagnosticsFile.load(from: Self.diagnosticsURL))
         } catch {
             saveError = String(localized: "Matches can’t be saved on this Watch right now.")
             return
@@ -124,7 +137,9 @@ extension WatchMatchSession {
         var preview = current.scorer
         var events: [ScoreEvent] = []
         if case .rallyWon(let team) = action { events = preview.recordRally(wonBy: team) }
+        let signpost = WatchSignpost.sync.beginInterval("Tap saved")
         Task {
+            defer { WatchSignpost.sync.endInterval("Tap saved", signpost) }
             do {
                 let journal = try await coordinator.perform(action, in: matchID)
                 saveError = nil
@@ -138,6 +153,7 @@ extension WatchMatchSession {
                 case .finished, .abandoned:
                     // The workout saves on its own time; the score is done.
                     WorkoutManager.shared.finish(matchID: journal.matchID, sendsReport: journal.status == .finished)
+                    publishDiagnostics()
                 case .paused:
                     WorkoutManager.shared.pause()
                     Haptics.selection()
@@ -270,6 +286,34 @@ extension WatchMatchSession {
             guard !Task.isCancelled else { return }
             self?.flushJournal()
         }
+    }
+
+    // MARK: Pilot diagnostics
+
+    /// Saves this Watch's totals and puts a fresh report in the application
+    /// context, where the iPhone picks it up (Settings › Apple Watch
+    /// diagnostics). Only the latest report is kept, so this is cheap.
+    func publishDiagnostics() {
+        guard let coordinator else { return }
+        Task {
+            let snapshot = await coordinator.diagnosticsSnapshot(device: "Apple Watch", appVersion: DiagnosticsFile.appVersion())
+            DiagnosticsFile.save(snapshot.counters, to: Self.diagnosticsURL)
+            if let data = snapshot.encoded { setContextSlot(DiagnosticsSnapshot.contextKey, data) }
+        }
+    }
+
+    func resetDiagnostics() {
+        guard let coordinator else { return }
+        Task {
+            await coordinator.resetDiagnostics()
+            publishDiagnostics()
+        }
+    }
+
+    /// Something the workout or the app layer saw, for the pilot report.
+    func noteDiagnostic(_ kind: DiagnosticEvent.Kind, match: UUID?, detail: String? = nil) {
+        guard let coordinator else { return }
+        Task { await coordinator.note(kind, match: match, detail: detail) }
     }
 
     // MARK: Receiving

@@ -23,6 +23,11 @@ as you go.
   2. `supabase/migrations/20261001000000_launch.sql`
   3. `supabase/migrations/20261003000000_hardening.sql` (release-audit fixes;
      safe to run later on a project that already has 1 and 2)
+  4. `supabase/migrations/20261226000000_watch_ingest.sql` (Apple Watch
+     backend contract; needed before builds that upload Watch matches)
+- [ ] Apple Watch pilot (docs/WATCH_PILOT.md) passed Phases 0–2 before the
+      App Store release; `app_flags.watch_handoff` is true.
+- [ ] Privacy policy mentions the optional, owner-only workout backup.
 - [ ] Never run anything from `supabase/ci-tests/` against the real project:
       it replaces `auth.uid()` for testing.
 - [ ] **Authentication → Providers → Apple**: turn it on. For a native iOS app

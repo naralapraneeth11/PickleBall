@@ -23,6 +23,9 @@ Open **SQL Editor → New query** and run each migration, in order:
 1. `supabase/migrations/20260927000000_social_core.sql`
 2. `supabase/migrations/20261001000000_launch.sql` (security fixes,
    moderation, anonymous launch numbers, share links, new tournament formats)
+3. `supabase/migrations/20261003000000_hardening.sql` (release-audit fixes)
+4. `supabase/migrations/20261226000000_watch_ingest.sql` (Apple Watch
+   uploads with receipts, private workout backup, rollout switches)
 
 Enable the `pg_cron` extension first (**Database → Extensions**) so old
 usage pings are purged automatically.

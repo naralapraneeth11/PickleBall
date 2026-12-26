@@ -967,6 +967,75 @@
         }
       }
     },
+    "Apple Watch": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        }
+      }
+    },
+    "Apple Watch diagnostics": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnóstico del Apple Watch"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnóstico do Apple Watch"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnostica Apple Watch"
+          }
+        }
+      }
+    },
+    "Apple Watch workouts": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrenos del Apple Watch"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treinos do Apple Watch"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allenamenti Apple Watch"
+          }
+        }
+      }
+    },
     "As listed": {
       "extractionState": "manual",
       "localizations": {
@@ -1170,6 +1239,75 @@
           "stringUnit": {
             "state": "translated",
             "value": "Indietro"
+          }
+        }
+      }
+    },
+    "Back up workout summaries": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia de los resúmenes de entreno"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup dos resumos de treino"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup dei riepiloghi di allenamento"
+          }
+        }
+      }
+    },
+    "Backed up": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia guardada"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup feito"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup fatto"
+          }
+        }
+      }
+    },
+    "Backed-up workouts deleted. The copies on this iPhone stay.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrenos copiados eliminados. Las copias de este iPhone se quedan."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treinos com backup apagados. As cópias neste iPhone continuam."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allenamenti nel backup eliminati. Le copie su questo iPhone restano."
           }
         }
       }
@@ -2278,6 +2416,29 @@
         }
       }
     },
+    "Cloud": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nube"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuvem"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud"
+          }
+        }
+      }
+    },
     "Code or link": {
       "extractionState": "manual",
       "localizations": {
@@ -2435,6 +2596,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Confermando vale per lo storico e la cintura."
+          }
+        }
+      }
+    },
+    "Conflicts refused": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conflictos rechazados"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conflitos recusados"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conflitti rifiutati"
           }
         }
       }
@@ -2876,6 +3060,52 @@
         }
       }
     },
+    "Delete backed-up workouts": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar entrenos copiados"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar treinos com backup"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina gli allenamenti nel backup"
+          }
+        }
+      }
+    },
+    "Delete backed-up workouts?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar los entrenos copiados?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar os treinos com backup?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminare gli allenamenti nel backup?"
+          }
+        }
+      }
+    },
     "Delete your account?": {
       "extractionState": "manual",
       "localizations": {
@@ -2918,6 +3148,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eliminazione…"
+          }
+        }
+      }
+    },
+    "Different result on server": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultado distinto en el servidor"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultado diferente no servidor"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Risultato diverso sul server"
           }
         }
       }
@@ -3102,6 +3355,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Doppio"
+          }
+        }
+      }
+    },
+    "Duplicates ignored": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicados ignorados"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicados ignorados"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicati ignorati"
           }
         }
       }
@@ -3980,6 +4256,29 @@
         }
       }
     },
+    "Gaps filled": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huecos completados"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lacunas preenchidas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuoti colmati"
+          }
+        }
+      }
+    },
     "Get started": {
       "extractionState": "manual",
       "localizations": {
@@ -4256,6 +4555,29 @@
         }
       }
     },
+    "Heart rate, calories and time in each zone from your Watch, kept so a new iPhone gets them back. Only you can read them; friends never see them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frecuencia cardiaca, calorías y tiempo en cada zona de tu Watch, guardados para recuperarlos en un iPhone nuevo. Solo tú puedes verlos; tus amigos nunca."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frequência cardíaca, calorias e tempo em cada zona do seu Watch, guardados para voltarem num iPhone novo. Só você pode ver; amigos nunca veem."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frequenza cardiaca, calorie e tempo in ogni zona dal Watch, conservati per riaverli su un nuovo iPhone. Solo tu puoi vederli; gli amici mai."
+          }
+        }
+      }
+    },
     "Held by %@": {
       "extractionState": "manual",
       "localizations": {
@@ -4321,6 +4643,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Campi abituali"
+          }
+        }
+      }
+    },
+    "If anything shows here after a match, share the report with the PickleBall team.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si aparece algo aquí después de un partido, comparte el informe con el equipo de PickleBall."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se algo aparecer aqui depois de uma partida, compartilhe o relatório com a equipe do PickleBall."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se dopo una partita compare qualcosa qui, condividi il rapporto con il team di PickleBall."
           }
         }
       }
@@ -5103,6 +5448,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Serie migliore: %lld di fila"
+          }
+        }
+      }
+    },
+    "Longest wait": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espera más larga"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maior espera"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attesa più lunga"
           }
         }
       }
@@ -6119,6 +6487,29 @@
         }
       }
     },
+    "No report from the Watch yet. Open PickleBall on the Watch, then pull to refresh.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay informe del Watch. Abre PickleBall en el Watch y desliza para actualizar."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não há relatório do Watch. Abra o PickleBall no Watch e puxe para atualizar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancora nessun rapporto dal Watch. Apri PickleBall sul Watch, poi trascina per aggiornare."
+          }
+        }
+      }
+    },
     "No sessions yet.": {
       "extractionState": "manual",
       "localizations": {
@@ -6257,6 +6648,52 @@
         }
       }
     },
+    "Not available.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No disponible."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indisponível."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non disponibile."
+          }
+        }
+      }
+    },
+    "Not backed up yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin copia todavía"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda sem backup"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup non ancora fatto"
+          }
+        }
+      }
+    },
     "Not now": {
       "extractionState": "manual",
       "localizations": {
@@ -6276,6 +6713,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non ora"
+          }
+        }
+      }
+    },
+    "Nothing to report": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada que informar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada a relatar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niente da segnalare"
           }
         }
       }
@@ -8166,6 +8626,29 @@
         }
       }
     },
+    "Removes them from the server. Workouts on this iPhone and in Health stay.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los quita del servidor. Los entrenos de este iPhone y de Salud se quedan."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove do servidor. Os treinos neste iPhone e no Saúde continuam."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Li rimuove dal server. Gli allenamenti su questo iPhone e in Salute restano."
+          }
+        }
+      }
+    },
     "Rename squad": {
       "extractionState": "manual",
       "localizations": {
@@ -8281,6 +8764,29 @@
         }
       }
     },
+    "Reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zerar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azzera"
+          }
+        }
+      }
+    },
     "Reset All Data?": {
       "extractionState": "manual",
       "localizations": {
@@ -8369,6 +8875,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Finale di spareggio"
+          }
+        }
+      }
+    },
+    "Reset iPhone counters": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciar contadores del iPhone"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zerar contadores do iPhone"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azzera i contatori dell'iPhone"
+          }
+        }
+      }
+    },
+    "Reset the iPhone’s counters?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Reiniciar los contadores del iPhone?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zerar os contadores do iPhone?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azzerare i contatori dell'iPhone?"
           }
         }
       }
@@ -8783,6 +9335,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Salva"
+          }
+        }
+      }
+    },
+    "Save time (p50 / p95)": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiempo de guardado (p50 / p95)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo para salvar (p50 / p95)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo di salvataggio (p50 / p95)"
+          }
+        }
+      }
+    },
+    "Saves": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardados"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvamentos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvataggi"
           }
         }
       }
@@ -10006,6 +10604,29 @@
         }
       }
     },
+    "Share report": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir informe"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartilhar relatório"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condividi rapporto"
+          }
+        }
+      }
+    },
     "Share squad link": {
       "extractionState": "manual",
       "localizations": {
@@ -10719,6 +11340,29 @@
         }
       }
     },
+    "Starts the totals again, for a new pilot session. Matches aren’t affected.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve a empezar los totales para una nueva sesión de prueba. Los partidos no cambian."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recomeça os totais para uma nova sessão de teste. As partidas não mudam."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riparte da zero per una nuova sessione di prova. Le partite non cambiano."
+          }
+        }
+      }
+    },
     "Stats": {
       "extractionState": "manual",
       "localizations": {
@@ -11129,6 +11773,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "La partita viene inviata al Watch. Inizia solo quando tocchi Inizia."
+          }
+        }
+      }
+    },
+    "The report has counts, timings and short codes for matches. No names, scores, health data or account details. Reset the Watch’s counters on the Watch: Workout settings › Reset diagnostics.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El informe tiene recuentos, tiempos y códigos cortos de partidos. Sin nombres, marcadores, datos de salud ni de la cuenta. Reinicia los contadores del Watch en el Watch: Ajustes del entreno › Reiniciar diagnóstico."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O relatório tem contagens, tempos e códigos curtos das partidas. Sem nomes, placares, dados de saúde ou da conta. Zere os contadores do Watch no Watch: Ajustes do treino › Zerar diagnóstico."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il rapporto contiene conteggi, tempi e codici brevi delle partite. Niente nomi, punteggi, dati di salute o dell'account. Azzera i contatori del Watch sul Watch: Impostazioni allenamento › Azzera diagnostica."
+          }
+        }
+      }
+    },
+    "The server kept the result it already had. This one was saved for review.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor conservó el resultado que ya tenía. Este se guardó para revisarlo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O servidor manteve o resultado que já tinha. Este foi guardado para revisão."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il server ha tenuto il risultato che aveva già. Questo è stato salvato per la verifica."
           }
         }
       }
@@ -11961,6 +12651,29 @@
         }
       }
     },
+    "Waiting for the other device": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando al otro dispositivo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aguardando o outro aparelho"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In attesa dell'altro dispositivo"
+          }
+        }
+      }
+    },
     "Waiting on them": {
       "extractionState": "manual",
       "localizations": {
@@ -12394,6 +13107,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vinti al servizio"
+          }
+        }
+      }
+    },
+    "Workouts saved / failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrenos guardados / fallidos"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treinos salvos / com falha"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allenamenti salvati / non riusciti"
           }
         }
       }
@@ -13084,6 +13820,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "cinture vinte"
+          }
+        }
+      }
+    },
+    "iPhone": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone"
           }
         }
       }

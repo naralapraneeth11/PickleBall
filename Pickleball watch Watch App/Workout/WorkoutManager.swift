@@ -335,6 +335,7 @@ final class WorkoutManager: NSObject {
             }
             startMirroring(recovered)
             startMotion()
+            WatchMatchSession.shared.noteDiagnostic(.workoutRecovered, match: id, detail: paused ? "paused" : nil)
             return expecting == nil || id == expecting
         case .finalize(let id):
             bind(recovered, builder, matchID: id, startDate: started)
@@ -385,12 +386,16 @@ final class WorkoutManager: NSObject {
             do {
                 let workoutID = try await finishWorkout(builder)
                 if let id { ledger.markSaved(id, workoutID: workoutID) }
+                WatchMatchSession.shared.noteDiagnostic(.workoutSaved, match: id, detail: attempt > 0 ? "retry \(attempt)" : nil)
                 break
             } catch {
                 print("Workout: finishWorkout failed: \(error.localizedDescription)")
                 attempt += 1
                 let retry = id.map { ledger.markAttemptFailed($0) } ?? (attempt < WorkoutLedger.maxAttempts)
-                guard retry else { break }
+                guard retry else {
+                    WatchMatchSession.shared.noteDiagnostic(.workoutSaveFailed, match: id, detail: "after \(attempt)")
+                    break
+                }
                 try? await Task.sleep(for: .seconds(Double(attempt * 2)))
             }
         }
@@ -434,6 +439,7 @@ final class WorkoutManager: NSObject {
             sendPendingReports()
         }
         recordingStopped = true
+        WatchMatchSession.shared.noteDiagnostic(.workoutInterrupted, match: id)
         unbind()
         enqueue {
             do {

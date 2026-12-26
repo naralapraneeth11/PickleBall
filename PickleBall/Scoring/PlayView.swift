@@ -56,7 +56,7 @@ struct PlayView: View {
                         playersCard
                         formatCard
                         startMatchButton
-                        if watchLink.isWatchPaired {
+                        if watchLink.isWatchPaired, Social.shared.isWatchHandoffEnabled {
                             watchButton
                         }
 

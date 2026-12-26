@@ -88,6 +88,9 @@ struct NudgeSettingsView: View {
 struct PrivacySettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var telemetry = Telemetry.isEnabled
+    @State private var workoutBackup = WorkoutBackup.isEnabled
+    @State private var confirmDeleteWorkouts = false
+    @State private var deletedWorkouts = false
 
     var body: some View {
         Form {
@@ -99,6 +102,39 @@ struct PrivacySettingsView: View {
                 .courtRows()
             } footer: {
                 Text("A random install ID, your region setting, language and app version once a day, and crash reports from iOS. Never linked to your account, never used for ads, never sold.")
+            }
+
+            if Social.shared.phase == .ready {
+                Section {
+                    Group {
+                        Toggle("Back up workout summaries", isOn: $workoutBackup)
+                            .onChange(of: workoutBackup) { _, on in
+                                WorkoutBackup.isEnabled = on
+                                if on { Task { await Social.shared.syncWorkoutSummaries() } }
+                            }
+                        Button("Delete backed-up workouts", role: .destructive) { confirmDeleteWorkouts = true }
+                    }
+                    .courtRows()
+                } header: {
+                    Text("Apple Watch workouts")
+                } footer: {
+                    Text(LocalizedStringKey(deletedWorkouts
+                         ? "Backed-up workouts deleted. The copies on this iPhone stay."
+                         : "Heart rate, calories and time in each zone from your Watch, kept so a new iPhone gets them back. Only you can read them; friends never see them."))
+                }
+                .confirmationDialog("Delete backed-up workouts?", isPresented: $confirmDeleteWorkouts, titleVisibility: .visible) {
+                    Button("Delete", role: .destructive) {
+                        Task {
+                            if await Social.shared.deleteBackedUpWorkouts() {
+                                workoutBackup = false
+                                WorkoutBackup.isEnabled = false
+                                deletedWorkouts = true
+                            }
+                        }
+                    }
+                } message: {
+                    Text("Removes them from the server. Workouts on this iPhone and in Health stay.")
+                }
             }
 
             Section("What friends see") {
